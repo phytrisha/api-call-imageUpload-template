@@ -38,7 +38,7 @@ Die Datei `.env` in einem Texteditor öffnen und den eigenen API-Schlüssel eint
 API_KEY=hier_den_eigenen_schlüssel_eintragen
 BASE_URL=https://ai-hub.hfg-gmuend.de
 ```
-Den API-Schlüssel erhält man auf der [API Keys-Seite](https://ai-hub.hfg-gmuend.de/api-keys) von AI Hub.
+Den API-Schlüssel erhält man auf der [API Keys-Seite](https://ai-hub.hfg-gmuend.de/) von AI Hub.
 
 ---
 
