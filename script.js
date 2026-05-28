@@ -1,37 +1,53 @@
-// API_KEY und BASE_URL werden von server.js aus der .env-Datei hier vorangestellt
+// API_KEY and BASE_URL are prepended by server.js from the .env file
 
-// Vordefinierter Prompt – hier anpassen
-const PROMPT = "Hello, how are you today?";
+const PROMPT = "Analyze this image in detail. Describe what you see, including objects, colors, composition, and any notable elements.";
 
-async function generate() {
+function previewImage() {
+  const file = document.getElementById("imageInput").files[0];
+  const preview = document.getElementById("preview");
+  if (!file) { preview.style.display = "none"; return; }
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+}
+
+async function analyze() {
   const output = document.getElementById("output");
+  const file = document.getElementById("imageInput").files[0];
 
-  // Ladehinweis während die Anfrage läuft
-  output.textContent = "Loading…";
+  if (!file) { output.textContent = "Please select an image."; return; }
 
-  // POST-Anfrage an den Textgenerierungs-Endpunkt
-  const res = await fetch(`${BASE_URL}/api/tools/textGeneration/generate`, {
+  output.textContent = "Analyzing…";
+
+  // Read image as base64
+  const base64 = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload  = e => resolve(e.target.result.split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
+  // Use the Anthropic Messages-compatible endpoint – supports vision content blocks
+  const res = await fetch(`${BASE_URL}/api/tools/coding/v1/messages`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": `Bearer ${API_KEY}`, // API-Schlüssel zur Authentifizierung
+      "Authorization": `Bearer ${API_KEY}`,
     },
-    body: JSON.stringify({ model: "claude-sonnet-4-6", prompt: PROMPT }),
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1024,
+      messages: [{
+        role: "user",
+        content: [
+          { type: "image", source: { type: "base64", media_type: file.type, data: base64 } },
+          { type: "text", text: PROMPT },
+        ],
+      }],
+    }),
   });
 
-  // Bei HTTP-Fehler Statuscode anzeigen und abbrechen
   if (!res.ok) { output.textContent = `Error ${res.status}`; return; }
 
-  // Die API antwortet im SSE-Format – wir warten auf den vollständigen Body
-  // und extrahieren daraus den generierten Text.
-  const text = await res.text();
-  const result = text
-    .split("\n")                         // Zeilen trennen
-    .filter(l => l.startsWith("data: ")) // nur SSE-Datenzeilen
-    .map(l => JSON.parse(l.slice(6)))    // "data: " entfernen und JSON parsen
-    .filter(e => e.type === "chunk")     // nur Textfragmente
-    .map(e => e.content)                 // Inhalt extrahieren
-    .join("");                           // zu einem String zusammenführen
-
-  output.textContent = result || "[No response]";
+  const data = await res.json();
+  output.textContent = data.content?.[0]?.text ?? "[No response]";
 }
