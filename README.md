@@ -1,6 +1,6 @@
-# AI Hub – Text Generation Template
+# AI Hub – Bildanalyse-Vorlage
 
-Eine einfache Vorlage, um Anfragen an die AI Hub API zu stellen und die Antwort im Browser anzuzeigen.
+Eine einfache Vorlage, um ein Bild hochzuladen und es mithilfe eines Sprachmodells über die AI Hub API analysieren zu lassen. Der Analyse-Prompt ist in `script.js` hinterlegt und wird dem Nutzer nicht angezeigt.
 
 ---
 
@@ -61,7 +61,13 @@ http://localhost:3000
 
 **6. Ausprobieren**
 
-Auf „Generate" klicken – die Antwort der KI erscheint nach kurzer Zeit darunter.
+Ein Bild auswählen und auf „Analysieren" klicken – die Antwort der KI erscheint nach kurzer Zeit darunter.
+
+---
+
+## Anpassen
+
+Der Analyse-Prompt ist als `PROMPT` am Anfang von `script.js` definiert. Dort lässt er sich anpassen, um zu steuern, was das Modell zu jedem hochgeladenen Bild ausgeben soll.
 
 ---
 
@@ -78,5 +84,5 @@ Den Server im Terminal mit `Ctrl + C` stoppen.
 | `.env` | API-Schlüssel und Server-URL (nicht ins Git eingecheckt) |
 | `.env.example` | Vorlage für die `.env`-Datei |
 | `index.html` | Die Benutzeroberfläche im Browser |
-| `script.js` | Logik für die API-Anfrage |
+| `script.js` | Logik für die API-Anfrage und hinterlegter Prompt |
 | `server.js` | Lokaler Server, der alles zusammenbringt |
